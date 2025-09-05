@@ -1,0 +1,30 @@
+services:
+  db:
+    image: postgres:16
+    container_name: booking_pg
+    environment:
+      POSTGRES_DB: booking_service
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin -d booking_service"]
+      interval: 2s
+      timeout: 2s
+      retries: 20
+      
+  migrate:
+    image: migrate/migrate:4
+    container_name: booking_migrate
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./migrations:/migrations
+    entrypoint: ["sh", "-c", "sleep 3600"]
+
+volumes:
+  pg_data:
